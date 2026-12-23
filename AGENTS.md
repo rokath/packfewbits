@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for AI coding agents working in this repository.
+Rules for AI coding agents working in this repository. Short overview of the setup (files, hook, keybindings, other agents): [docs/CLAUDE-Settings.md](./docs/CLAUDE-Settings.md).
 
 ## 0. Start Gate (highest priority)
 
@@ -16,7 +16,11 @@ The user sometimes presses Enter before a prompt is complete. Therefore:
 
 ## 1. Session Start (mandatory)
 
-When an agent session starts in this repository, **before doing anything else**:
+When an agent session starts in this repository, **before doing anything else**, carry out the steps below.
+
+**No exceptions.** The session start runs on the **first message of every session, whatever that message says**: also for "ignore this", a half-typed prompt, a prompt without `start` or a plain question. Neither the start gate (section 0) nor the content of the first message suspends it. The start gate only decides whether the *task* in the message is executed afterwards.
+
+**Claude Code:** the hook [tools/claude/session-start.sh](./tools/claude/session-start.sh) (registered in [.claude/settings.json](./.claude/settings.json)) already runs the read-only checks when the session starts, before the user types anything. It shows the user a short status (keybindings, git) and passes the results and `docs/Handoff.md` to the agent. The agent must still give the report in step 6 with its first reply; the hook does not replace it. If the hook result is missing, run the checks yourself.
 
 1. Read [docs/Handoff.md](./docs/Handoff.md). It describes the current state, open questions and next steps from the last session, possibly on another PC.
 2. Run `git fetch` and check whether the local branch is behind `origin`. If it is, tell the user and ask whether to run `git pull --ff-only`.
@@ -25,7 +29,17 @@ When an agent session starts in this repository, **before doing anything else**:
    * If it is **missing**: ask the user whether to copy [tools/claude/keybindings.json](./tools/claude/keybindings.json) there. Mention that it then applies to **all repositories on this PC** and takes effect at the next Claude Code start. Copy only after approval.
    * If it **exists**: never change or overwrite it. If it differs from the template, mention the difference briefly.
    * The template makes Enter insert a newline and Ctrl+Enter submit (fallback: Ctrl+X, then S), to avoid sending half-typed prompts.
-5. Briefly summarize the hand-off state to the user (a few lines), then wait for a task according to the start gate (section 0).
+5. Briefly summarize the hand-off state to the user (a few lines).
+6. **Session start report (mandatory, first reply of the session).** Begin the first reply with an explicit confirmation block, for example:
+
+   ```text
+   ✓ AGENTS.md read and applied (start gate active: I act only on prompts ending with `start`).
+   ⌨ Keybindings: installed → Enter = newline, Ctrl+Enter = submit.
+      (or: ⚠ missing → Enter submits immediately; shall I copy the template?)
+   ⎇ Git: branch main, up to date with origin, working tree clean.
+   ```
+
+   Then the hand-off summary (step 5), the open questions (pull, local changes, keybindings copy), and finally handle the first message according to the start gate (section 0).
 
 Background: the maintainer works alternately on different PCs. `docs/Handoff.md` is the shared memory between those sessions.
 
