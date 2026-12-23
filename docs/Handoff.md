@@ -15,7 +15,11 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 * Chose the repository name `packfewbits` ("bits" on purpose, to include bitstream packers).
 * Wrote the concept draft: [Concept.md](./Concept.md) (fairness rules, metrics, datasets, adapter interface, tools), [Candidates.md](./Candidates.md) (catalog, unverified), [Background.md](./Background.md) (compression basics for users).
 * Extended the README with "Compression Basics in One Minute".
-* Added [AGENTS.md](../AGENTS.md) (session start with fetch + status check, `handoff` procedure), the Claude Code command `/handoff` and this file.
+* Added [AGENTS.md](../AGENTS.md) with:
+  * **start gate**: agents act only on prompts ending with `start` (protection against accidental Enter),
+  * session start: read this file, `git fetch`, `git status`, opt-in keybindings check,
+  * `handoff` procedure (also as Claude Code command `/handoff`, see `.claude/commands/handoff.md`).
+* Added [tools/claude/keybindings.json](../tools/claude/keybindings.json): Enter = newline, Ctrl+Enter = submit (fallback Ctrl+X, S). Copied to `~/.claude/` only after asking the user; it then applies to all repositories on that PC.
 
 ## Decisions
 
@@ -23,6 +27,8 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 * Focus range 2...128 bytes, with crossover context buckets up to 512 bytes.
 * Keep SHA-1 object format (submodules).
 * Harness in C, tools in Go.
+* Agent rules stay repository-local (AGENTS.md); nothing is changed in `~/.claude` without asking.
+* Command name is `handoff` (not "handsoff").
 
 ## Open Questions
 
@@ -40,4 +46,4 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 
 ## History
 
-* 2026-12-23, PaulPCWin11: concept drafts, AGENTS.md, hand-off notes created.
+* 2026-12-23, PaulPCWin11: concept drafts, AGENTS.md (start gate, handoff), keybindings template, hand-off notes created.
