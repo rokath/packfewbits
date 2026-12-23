@@ -12,7 +12,7 @@ json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/\t/\\t/g' -e 's/\r//g' | awk 'BEGIN{ORS=""} NR>1{print "\\n"} {print}'
 }
 
-msg="packfewbits session start (AGENTS.md):"
+msg="━━━━━ packfewbits session start (AGENTS.md) ━━━━━"
 
 # Keybindings: does Enter submit or insert a newline?
 kb="$HOME/.claude/keybindings.json"
@@ -20,15 +20,15 @@ tpl="tools/claude/keybindings.json"
 if [ ! -f "$kb" ]; then
   kb_state="MISSING"
   msg="$msg
-  ⚠ Keybindings: ~/.claude/keybindings.json missing -> Enter SUBMITS immediately. Ctrl+Enter is not active."
+  ⚠️ KEYBINDINGS: ~/.claude/keybindings.json missing -> Enter SUBMITS immediately."
 elif cmp -s "$kb" "$tpl"; then
   kb_state="INSTALLED (identical to template)"
   msg="$msg
-  ✓ Keybindings: Enter = newline, Ctrl+Enter (or Ctrl+X, S) = submit."
+  ✅ KEYBINDINGS: Enter = newline, Ctrl+X then S = submit (Ctrl+Enter only in some terminals)."
 else
   kb_state="PRESENT BUT DIFFERENT from template"
   msg="$msg
-  ⚠ Keybindings: ~/.claude/keybindings.json differs from the template -> check what Enter does."
+  ⚠️ KEYBINDINGS: ~/.claude/keybindings.json differs from the template -> check what Enter does."
 fi
 
 # Git: fetch, behind/ahead, local changes.
@@ -43,12 +43,14 @@ branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 changes=$(git status --porcelain 2>/dev/null)
 nchanges=$(printf '%s' "$changes" | grep -c . || true)
 
+git_icon="✅"
+{ [ "$behind" != "0" ] || [ "$nchanges" != "0" ]; } && git_icon="⚠️"
 msg="$msg
-  Git: branch $branch, fetch $fetch_state, behind $behind, ahead $ahead, local changes $nchanges."
+  $git_icon GIT: branch $branch, fetch $fetch_state, behind $behind, ahead $ahead, local changes $nchanges."
 [ "$behind" != "0" ] && [ "$behind" != "?" ] && msg="$msg
-  ⚠ Local branch is behind origin -> agent will ask about git pull --ff-only."
+  ⚠️ Local branch is behind origin -> agent will ask about git pull --ff-only."
 msg="$msg
-  Agent reads AGENTS.md + docs/Handoff.md and confirms with your first message."
+  ➜ Agent reads AGENTS.md + docs/Handoff.md and confirms with your first message."
 
 ctx="SessionStart hook results (AGENTS.md section 1, already run by the hook):
 - keybindings: $kb_state

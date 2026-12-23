@@ -28,13 +28,13 @@ When an agent session starts in this repository, **before doing anything else**,
 4. **Claude Code only – keybindings:** check whether `~/.claude/keybindings.json` exists.
    * If it is **missing**: ask the user whether to copy [tools/claude/keybindings.json](./tools/claude/keybindings.json) there. Mention that it then applies to **all repositories on this PC** and takes effect at the next Claude Code start. Copy only after approval.
    * If it **exists**: never change or overwrite it. If it differs from the template, mention the difference briefly.
-   * The template makes Enter insert a newline and Ctrl+Enter submit (fallback: Ctrl+X, then S), to avoid sending half-typed prompts.
+   * The template makes Enter insert a newline and Ctrl+X, then S submit, to avoid sending half-typed prompts. Ctrl+Enter also submits, but only in terminals that pass it on as a separate key (it does not work in the maintainer's Git shell on Windows).
 5. Briefly summarize the hand-off state to the user (a few lines).
 6. **Session start report (mandatory, first reply of the session).** Begin the first reply with an explicit confirmation block, for example:
 
    ```text
    ✓ AGENTS.md read and applied (start gate active: I act only on prompts ending with `start`).
-   ⌨ Keybindings: installed → Enter = newline, Ctrl+Enter = submit.
+   ⌨ Keybindings: installed → Enter = newline, Ctrl+X then S = submit (Ctrl+Enter only in some terminals).
       (or: ⚠ missing → Enter submits immediately; shall I copy the template?)
    ⎇ Git: branch main, up to date with origin, working tree clean.
    ```
@@ -67,7 +67,7 @@ When the user types `handoff` or `/handoff` (Claude Code command in [.claude/com
    ```
 
    Then **ask the user whether to execute them as proposed**. Execute only after approval; if declined, show the commands so the user can copy them.
-3. **Update [docs/Handoff.md](./docs/Handoff.md)** (see its structure): date, machine name, branch, what was done in this session, decisions taken, open questions, next steps. Keep it concise; replace outdated content instead of appending endlessly. Keep a short history list of past sessions at the end.
+3. **Skip steps 3 and 4 if nothing essential happened** in the session (no relevant changes, decisions, answered or new open questions, or changed next steps). Do not create a hand-off commit just to record that a session took place; tell the user that the notes were left unchanged and continue with step 5 if there are unpushed commits. Otherwise **update [docs/Handoff.md](./docs/Handoff.md)** (see its structure): date, machine name, branch, what was done in this session, decisions taken, open questions, next steps. Keep it concise; replace outdated content instead of appending endlessly. Keep a short history list of past sessions at the end.
 4. **Commit** it: `git commit -m "docs: update hand-off notes"` (add a short summary in the body).
 5. **Push** with `git push`. Report the result (pushed commit hash). If the push fails (for example because the remote is ahead), stop and tell the user instead of forcing anything.
 

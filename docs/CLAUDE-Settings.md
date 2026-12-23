@@ -10,7 +10,7 @@ How AI coding agents are set up in this repository. Binding rules: [AGENTS.md](.
 | [CLAUDE.md](../CLAUDE.md) | Only imports `AGENTS.md` | Claude Code |
 | [.claude/settings.json](../.claude/settings.json) | Registers the SessionStart hook | Claude Code |
 | [tools/claude/session-start.sh](../tools/claude/session-start.sh) | Read-only checks at session start | Claude Code |
-| [tools/claude/keybindings.json](../tools/claude/keybindings.json) | Optional template: Enter = newline, Ctrl+Enter = submit | Claude Code, per PC |
+| [tools/claude/keybindings.json](../tools/claude/keybindings.json) | Optional template: Enter = newline, Ctrl+X then S (or Ctrl+Enter) = submit | Claude Code, per PC |
 | [.claude/commands/handoff.md](../.claude/commands/handoff.md) | `/handoff` command | Claude Code |
 | [docs/Handoff.md](./Handoff.md) | State shared between sessions and PCs | all agents |
 
@@ -26,7 +26,7 @@ How AI coding agents are set up in this repository. Binding rules: [AGENTS.md](.
 
 When Claude Code starts, resumes or clears a session, it runs `tools/claude/session-start.sh` before any prompt is typed. The script:
 
-* shows a short status to the user (keybindings installed? branch behind `origin`? local changes?),
+* shows a short status to the user, with ✅ for OK and ⚠️ for anything that needs attention (keybindings installed? branch behind `origin`? local changes?),
 * passes the results and `docs/Handoff.md` to the agent.
 
 It changes nothing. It needs `bash` and `git` (on Windows, Git Bash). Claude Code may ask once whether to trust the project's hooks. Review or disable it with `/hooks`.
@@ -35,10 +35,18 @@ It changes nothing. It needs `bash` and `git` (on Windows, Git Bash). Claude Cod
 
 `~/.claude/keybindings.json` is per user and applies to **all repositories on that PC**. The agent offers to copy the template and copies it only after approval. It takes effect at the next start of Claude Code.
 
+| Key | Action |
+| --- | --- |
+| Enter | insert a newline |
+| Ctrl+X, then S | submit (use this if Ctrl+Enter does nothing) |
+| Ctrl+Enter | submit, only if the terminal passes it on as a separate key |
+
+Observed: in the Git shell on Windows, Ctrl+Enter does not submit, Ctrl+X then S does.
+
 ## Other Agents
 
 Codex, Cursor, Copilot and similar tools ignore `.claude/`. Point them at `AGENTS.md` (many read it automatically). They then have to run the session start checks themselves.
 
 ## Switching PCs
 
-Type `handoff` (or `/handoff` in Claude Code). The agent commits pending work after approval, updates `docs/Handoff.md`, then commits and pushes.
+Type `handoff` (or `/handoff` in Claude Code). The agent commits pending work after approval, updates `docs/Handoff.md`, then commits and pushes. If nothing essential happened in the session, `docs/Handoff.md` stays unchanged.
