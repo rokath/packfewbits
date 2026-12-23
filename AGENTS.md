@@ -10,7 +10,7 @@ The user sometimes presses Enter before a prompt is complete. Therefore:
 * Without `start`: use **no tools** and change nothing. Reply with one or two lines: what you understood the task to be, then ask: *"Soll ich loslegen? → `start`"*. The user may then add details or simply send `start`.
 * The user's next message `start` (alone, or ending a prompt with additions) releases the pending task, including the additions.
 * Exceptions that need no `start`:
-  * the read-only checks of the session start (section 1),
+  * the read-only checks of the session start (section 1), including the keybindings question,
   * the `handoff` / `/handoff` command (section 4), which is itself an explicit command,
   * answers to the agent's own questions (for example "yes" to "Shall I execute these git commands?").
 
@@ -21,7 +21,11 @@ When an agent session starts in this repository, **before doing anything else**:
 1. Read [docs/Handoff.md](./docs/Handoff.md). It describes the current state, open questions and next steps from the last session, possibly on another PC.
 2. Run `git fetch` and check whether the local branch is behind `origin`. If it is, tell the user and ask whether to run `git pull --ff-only`.
 3. Run `git status` to detect unexpected local changes early (uncommitted edits, untracked files, a different branch). If there are any, list them and ask the user how to proceed before changing anything. Never discard changes without explicit approval.
-4. Briefly summarize the hand-off state to the user (a few lines), then wait for a task according to the start gate (section 0).
+4. **Claude Code only – keybindings:** check whether `~/.claude/keybindings.json` exists.
+   * If it is **missing**: ask the user whether to copy [tools/claude/keybindings.json](./tools/claude/keybindings.json) there. Mention that it then applies to **all repositories on this PC** and takes effect at the next Claude Code start. Copy only after approval.
+   * If it **exists**: never change or overwrite it. If it differs from the template, mention the difference briefly.
+   * The template makes Enter insert a newline and Ctrl+Enter submit (fallback: Ctrl+X, then S), to avoid sending half-typed prompts.
+5. Briefly summarize the hand-off state to the user (a few lines), then wait for a task according to the start gate (section 0).
 
 Background: the maintainer works alternately on different PCs. `docs/Handoff.md` is the shared memory between those sessions.
 
