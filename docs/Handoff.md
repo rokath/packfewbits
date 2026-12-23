@@ -11,13 +11,11 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 
 ## Done in Last Session
 
-* Problem: an agent skipped the session start because the first message was "ignore this" without `start`. Fixed by:
-  * [AGENTS.md](../AGENTS.md) section 1 tightened: session start runs on the first message of every session, whatever it says; new mandatory step 6, a session start report ("AGENTS.md read", how Enter works, git state).
-  * Claude Code SessionStart hook [tools/claude/session-start.sh](../tools/claude/session-start.sh), registered in [.claude/settings.json](../.claude/settings.json): read-only checks before the first prompt, status shown to the user, results and this file passed to the agent.
-* Added [CLAUDE-Settings.md](./CLAUDE-Settings.md): short overview of the agent setup for other contributors and other agents; linked from AGENTS.md.
-* Installed the keybindings template on PaulPCWin11 (`~/.claude/keybindings.json`).
+* Short check session, no changes to code, concept or agent rules.
+* Confirmed on PaulPCWin11: the SessionStart hook runs and passes its check results and this file to the agent; the agent gave the session start report in its first reply.
+* Not confirmed yet: whether the hook status is visible to the user, and whether Enter inserts a newline.
 
-Earlier work (concept drafts, catalog, background, start gate, handoff command) is summarized in the history below.
+Earlier work is summarized in the history below.
 
 ## Decisions
 
@@ -39,7 +37,7 @@ Earlier work (concept drafts, catalog, background, start gate, handoff command) 
 
 ## Next Steps
 
-0. At the next Claude Code start: verify that the SessionStart hook shows its status and that Enter inserts a newline (trust prompt for project hooks may appear once). On other PCs: hook needs Git Bash; copy keybindings after asking.
+0. User: confirm that the SessionStart hook status is visible at startup and that Enter inserts a newline. On other PCs: hook needs Git Bash (a trust prompt for project hooks may appear once); copy keybindings after asking.
 1. Review and agree on [Concept.md](./Concept.md), answer the open questions.
 2. Verify catalog entries (licenses, worst-case overheads).
 3. Implement the codec adapter interface and the COBS wrapper.
@@ -48,3 +46,4 @@ Earlier work (concept drafts, catalog, background, start gate, handoff command) 
 
 * 2026-12-23, PaulPCWin11: concept drafts, AGENTS.md (start gate, handoff), keybindings template, hand-off notes created.
 * 2026-12-23, PaulPCWin11: enforced session start (AGENTS.md step 6, SessionStart hook), CLAUDE-Settings.md, keybindings installed locally.
+* 2026-12-23, PaulPCWin11: verified that the SessionStart hook reaches the agent and the session start report is given; no other changes.
