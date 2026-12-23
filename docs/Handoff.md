@@ -11,15 +11,13 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 
 ## Done in Last Session
 
-* Analysed TCOBS and TiP and researched comparable libraries (framing-only, framing + compression, untrained and trained compressors, text packers).
-* Chose the repository name `packfewbits` ("bits" on purpose, to include bitstream packers).
-* Wrote the concept draft: [Concept.md](./Concept.md) (fairness rules, metrics, datasets, adapter interface, tools), [Candidates.md](./Candidates.md) (catalog, unverified), [Background.md](./Background.md) (compression basics for users).
-* Extended the README with "Compression Basics in One Minute".
-* Added [AGENTS.md](../AGENTS.md) with:
-  * **start gate**: agents act only on prompts ending with `start` (protection against accidental Enter),
-  * session start: read this file, `git fetch`, `git status`, opt-in keybindings check,
-  * `handoff` procedure (also as Claude Code command `/handoff`, see `.claude/commands/handoff.md`).
-* Added [tools/claude/keybindings.json](../tools/claude/keybindings.json): Enter = newline, Ctrl+Enter = submit (fallback Ctrl+X, S). Copied to `~/.claude/` only after asking the user; it then applies to all repositories on that PC.
+* Problem: an agent skipped the session start because the first message was "ignore this" without `start`. Fixed by:
+  * [AGENTS.md](../AGENTS.md) section 1 tightened: session start runs on the first message of every session, whatever it says; new mandatory step 6, a session start report ("AGENTS.md read", how Enter works, git state).
+  * Claude Code SessionStart hook [tools/claude/session-start.sh](../tools/claude/session-start.sh), registered in [.claude/settings.json](../.claude/settings.json): read-only checks before the first prompt, status shown to the user, results and this file passed to the agent.
+* Added [CLAUDE-Settings.md](./CLAUDE-Settings.md): short overview of the agent setup for other contributors and other agents; linked from AGENTS.md.
+* Installed the keybindings template on PaulPCWin11 (`~/.claude/keybindings.json`).
+
+Earlier work (concept drafts, catalog, background, start gate, handoff command) is summarized in the history below.
 
 ## Decisions
 
@@ -29,6 +27,7 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 * Harness in C, tools in Go.
 * Agent rules stay repository-local (AGENTS.md); nothing is changed in `~/.claude` without asking.
 * Command name is `handoff` (not "handsoff").
+* Session start checks are enforced by a Claude Code hook in addition to the rule in AGENTS.md; other agents rely on AGENTS.md alone.
 
 ## Open Questions
 
@@ -40,6 +39,7 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 
 ## Next Steps
 
+0. At the next Claude Code start: verify that the SessionStart hook shows its status and that Enter inserts a newline (trust prompt for project hooks may appear once). On other PCs: hook needs Git Bash; copy keybindings after asking.
 1. Review and agree on [Concept.md](./Concept.md), answer the open questions.
 2. Verify catalog entries (licenses, worst-case overheads).
 3. Implement the codec adapter interface and the COBS wrapper.
@@ -47,3 +47,4 @@ Shared state between agent sessions on different PCs. Read at session start, upd
 ## History
 
 * 2026-12-23, PaulPCWin11: concept drafts, AGENTS.md (start gate, handoff), keybindings template, hand-off notes created.
+* 2026-12-23, PaulPCWin11: enforced session start (AGENTS.md step 6, SessionStart hook), CLAUDE-Settings.md, keybindings installed locally.
