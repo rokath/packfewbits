@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/claude/session-start.sh\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/../meta/ai/claude/session-start.sh\"",
             "timeout": 30
           }
         ]

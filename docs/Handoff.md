@@ -1,6 +1,6 @@
 # Hand-off Notes
 
-Shared state between agent sessions on different PCs. Read at session start, updated by the `handoff` command (see [AGENTS.md](../AGENTS.md#4-the-handoff-command)).
+Shared state between agent sessions on different PCs. Read at session start, updated by the `handoff` command (see `../meta/ai/AGENTS.md` section 4).
 
 ## Current State
 
@@ -24,7 +24,7 @@ Earlier work is summarized in the history below.
 * Focus range 2...128 bytes, with crossover context buckets up to 512 bytes.
 * Keep SHA-1 object format (submodules).
 * Harness in C, tools in Go.
-* Agent rules stay repository-local (AGENTS.md); nothing is changed in `~/.claude` without asking.
+* Universal agent rules moved to the public sibling repository `meta` (`../meta/ai/AGENTS.md`); this repository keeps only its project rules. Nothing is changed in `~/.claude` without asking.
 * Command name is `handoff` (not "handsoff").
 * Session start checks are enforced by a Claude Code hook in addition to the rule in AGENTS.md; other agents rely on AGENTS.md alone.
 
